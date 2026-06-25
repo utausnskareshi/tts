@@ -1,0 +1,92 @@
+# GitHub Release ワークフロー(雛形)。
+#
+# タグ(例: v1.0.0)を push すると、Windows ランナーで
+#   1. バックエンドを単一exe化(PyInstaller)
+#   2. Tauri アプリをビルド(NSIS インストーラを生成)
+#   3. 生成したインストーラを GitHub Release に添付
+# する。リポジトリへの登録・タグ push は利用者(あなた)が行う。
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: チェックアウト
+        uses: actions/checkout@v4
+
+      - name: Node.js を準備
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: pnpm を準備
+        uses: pnpm/action-setup@v4
+        with:
+          version: "10"
+
+      - name: Rust を準備
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: uv を準備
+        uses: astral-sh/setup-uv@v5
+
+      - name: バージョンをタグから各定義へ反映
+        run: |
+          # 例: タグ v0.2.0 → 0.2.0。タグ未取得や不正形式なら中断する。
+          $ver = "$env:GITHUB_REF_NAME" -replace '^v', ''
+          if ($ver -notmatch '^\d+\.\d+\.\d+') { throw "タグからバージョンを解釈できません: $env:GITHUB_REF_NAME" }
+          Write-Host "リリースバージョン: $ver"
+          # 最初の1件のみ置換する(各ファイル先頭付近の自身のバージョン定義を狙う)。
+          function Replace-First($path, $pattern, $replacement) {
+            $text = Get-Content -Raw -LiteralPath $path
+            $new = ([regex]$pattern).Replace($text, $replacement, 1)
+            Set-Content -LiteralPath $path -Value $new -NoNewline -Encoding utf8
+          }
+          Replace-First 'desktop/src-tauri/tauri.conf.json' '"version":\s*"[^"]*"' ('"version": "' + $ver + '"')
+          Replace-First 'desktop/package.json'              '"version":\s*"[^"]*"' ('"version": "' + $ver + '"')
+          Replace-First 'desktop/src-tauri/Cargo.toml'      '(?m)^version\s*=\s*"[^"]*"' ('version = "' + $ver + '"')
+          Replace-First 'backend/pyproject.toml'            '(?m)^version\s*=\s*"[^"]*"' ('version = "' + $ver + '"')
+          Replace-First 'backend/src/tts_backend/main.py'   '(?m)^APP_VERSION\s*=\s*"[^"]*"' ('APP_VERSION = "' + $ver + '"')
+          Replace-First 'backend/src/tts_backend/__init__.py' '(?m)^__version__\s*=\s*"[^"]*"' ('__version__ = "' + $ver + '"')
+        shell: pwsh
+
+      - name: バックエンドを単一exe化(PyInstaller)
+        working-directory: backend
+        run: |
+          uv sync
+          uv run --with pyinstaller pyinstaller --onefile --name tts-backend `
+            --collect-submodules tts_backend `
+            --collect-submodules uvicorn `
+            --collect-submodules huggingface_hub `
+            --hidden-import pynvml `
+            --add-data "src/tts_backend/manifests;tts_backend/manifests" `
+            --add-data "src/tts_backend/workers;tts_backend/workers" `
+            --noconfirm run_backend.py
+        shell: pwsh
+
+      - name: バックエンドexeを同梱先へ配置
+        run: |
+          New-Item -ItemType Directory -Force desktop/src-tauri/binaries | Out-Null
+          Copy-Item backend/dist/tts-backend.exe desktop/src-tauri/binaries/tts-backend.exe -Force
+        shell: pwsh
+
+      - name: フロントエンド依存を導入
+        run: pnpm -C desktop install
+
+      - name: Tauri アプリをビルド(インストーラ生成)
+        run: pnpm -C desktop tauri build
+
+      - name: インストーラを Release に添付
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            desktop/src-tauri/target/release/bundle/nsis/*.exe

@@ -1,0 +1,37 @@
+[package]
+name = "desktop"
+version = "1.0.0"
+description = "TTS Voice Studio - ローカル完結の Windows 向け TTS 音声作成アプリ"
+authors = ["utausnskareshi"]
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Windows のみ: バックエンドのジョブ管理(kill-on-close)とエラーダイアログ抑止に使用する。
+# 終了時の taskkill 起動をやめ、OS のジョブ機構で子孫ごと確実に回収するための Win32 API。
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_Security",          # SECURITY_ATTRIBUTES(CreateJobObjectW の引数型)
+  "Win32_System_JobObjects",
+  "Win32_System_Threading",  # IO_COUNTERS(JOBOBJECT_EXTENDED_LIMIT_INFORMATION の構成要素)
+  "Win32_System_Diagnostics_Debug",
+] }
+

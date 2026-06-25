@@ -1,0 +1,50 @@
+# ===== 依存・ビルド成果物 =====
+node_modules/
+dist/
+dist-ssr/
+target/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.vite/
+build/
+
+# ===== uv =====
+# 仮想環境はコミットしない。uv.lock はコミットする(再現性のため)。
+.venv/
+
+# ===== アプリのローカルデータ =====
+# モデル・生成音声・各エンジン環境・DB等は大容量のためコミットしない。
+/.data/
+.data/
+
+# ===== 環境変数・秘密情報 =====
+.env
+.env.*
+!.env.example
+
+# ===== PyInstaller / バックエンド同梱exe =====
+backend/build/
+backend/dist/
+backend/*.spec
+desktop/src-tauri/binaries/
+
+# ===== テスト・lint キャッシュ =====
+.pytest_cache/
+.ruff_cache/
+
+# ===== 配布物 =====
+# インストーラ等の実行ファイルはリポジトリに含めず、GitHub Release で配布する。
+*.exe
+
+# ===== ツール・エディタのローカル設定 =====
+# Claude Code 等のローカル設定はコミットしない。
+.claude/
+
+# ===== OS・エディタ =====
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

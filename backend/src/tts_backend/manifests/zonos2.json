@@ -1,0 +1,47 @@
+{
+  "info": {
+    "id": "zonos2",
+    "name": "ZONOS2",
+    "runtime": "wsl_worker",
+    "summary": "超高速・スタジオ品質のTTS(MoEアーキテクチャ)。数秒の参照音声から高精度ボイスクローン、表現力(忠実⇔表現)・音質コントロールに対応。Linux専用のためWSL2上で動作。",
+    "homepage": "https://github.com/Zyphra/ZONOS2",
+    "license": "Apache-2.0",
+    "requires_gpu": true,
+    "approx_vram_mb": 16000,
+    "heavy": true,
+    "credit_required": false,
+    "capabilities": {
+      "features": ["voice_cloning", "cross_lingual"],
+      "params": [
+        {"key": "speaking_rate", "label": "話速", "type": "float", "group": "simple", "default": 1.0, "min": 0.5, "max": 2.0, "step": 0.05, "unit": "倍", "description": "OpenAI互換のspeed(倍率)としてエンジンに渡す"},
+        {"key": "accurate_mode", "label": "忠実モード(OFFで表現力重視)", "type": "bool", "group": "simple", "default": false},
+        {"key": "temperature", "label": "温度", "type": "float", "group": "advanced", "default": 1.15, "min": 0.5, "max": 1.5, "step": 0.01},
+        {"key": "topk", "label": "top-k", "type": "int", "group": "advanced", "default": 106, "min": 0, "max": 300, "step": 1},
+        {"key": "top_p", "label": "top-p", "type": "float", "group": "advanced", "default": 0.0, "min": 0.0, "max": 1.0, "step": 0.01},
+        {"key": "min_p", "label": "min-p", "type": "float", "group": "advanced", "default": 0.18, "min": 0.0, "max": 1.0, "step": 0.01},
+        {"key": "repetition_penalty", "label": "繰り返しペナルティ", "type": "float", "group": "advanced", "default": 1.2, "min": 1.0, "max": 2.0, "step": 0.05, "description": "長文での同一音の繰り返しを抑制"},
+        {"key": "repetition_window", "label": "繰り返し検査窓", "type": "int", "group": "advanced", "default": 50, "min": 0, "max": 200, "step": 1},
+        {"key": "repetition_codebooks", "label": "繰り返し対象コードブック数", "type": "int", "group": "advanced", "default": 8, "min": 1, "max": 16, "step": 1},
+        {"key": "clean_speaker_background", "label": "参照音声の背景音を除去", "type": "bool", "group": "advanced", "default": false, "description": "ボイスクローン時、参照音声を背景音なしとして扱う"},
+        {"key": "seed", "label": "シード", "type": "int", "group": "advanced", "default": -1, "min": -1, "max": 2147483647, "step": 1, "description": "-1でランダム"}
+      ],
+      "sample_rate": 44100,
+      "languages": ["ja", "en_us", "en_gb", "cmn", "ko", "fr_fr", "de", "es", "it", "pt_br"],
+      "max_chars": 250
+    }
+  },
+  "install": {
+    "kind": "wsl_worker",
+    "distro": "Ubuntu",
+    "distro_name": "TTSVoiceStudio-Zonos2",
+    "rootfs_url": "https://cloud-images.ubuntu.com/wsl/releases/24.04/current/ubuntu-noble-wsl-amd64-24.04lts.rootfs.tar.gz",
+    "rootfs_filename": "ubuntu-noble-wsl-amd64.rootfs.tar.gz",
+    "apt_packages": ["build-essential", "git", "curl", "ca-certificates"],
+    "auto_cuda": true,
+    "git_url": "https://github.com/Zyphra/ZONOS2",
+    "git_ref": null,
+    "checkpoint": "Zyphra/ZONOS2",
+    "port": 1919,
+    "hf_repos": []
+  }
+}

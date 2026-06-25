@@ -1,0 +1,38 @@
+{
+  "info": {
+    "id": "voxcpm2",
+    "name": "VoxCPM2",
+    "runtime": "py_worker",
+    "summary": "2Bの高表現TTS(tokenizer-free)。テキスト記述で声をゼロから作るボイスデザイン、参照音声のみのクローン＋書き起こし併用のHi-Fiクローン、多言語/クロスリンガルに対応。48kHz。",
+    "homepage": "https://github.com/OpenBMB/VoxCPM",
+    "license": "Apache-2.0",
+    "requires_gpu": true,
+    "approx_vram_mb": 8000,
+    "heavy": true,
+    "credit_required": false,
+    "capabilities": {
+      "features": ["voice_design", "voice_cloning", "cross_lingual", "transcript_cloning"],
+      "params": [
+        {"key": "cfg_value", "label": "CFG(ガイダンス強度)", "type": "float", "group": "simple", "default": 2.0, "min": 1.0, "max": 5.0, "step": 0.1},
+        {"key": "inference_timesteps", "label": "生成ステップ数", "type": "int", "group": "advanced", "default": 10, "min": 4, "max": 30, "step": 1, "description": "多いほど高品質・低速"},
+        {"key": "normalize", "label": "テキスト正規化", "type": "bool", "group": "advanced", "default": false, "description": "数字/日付/記号を読み上げ向けに整形する"},
+        {"key": "retry_badcase", "label": "異常生成を自動リトライ", "type": "bool", "group": "advanced", "default": true, "description": "OFFで確定的・低レイテンシ（リトライ最大回数まで再生成しない）"},
+        {"key": "retry_badcase_max_times", "label": "リトライ最大回数", "type": "int", "group": "advanced", "default": 3, "min": 1, "max": 5, "step": 1},
+        {"key": "retry_badcase_ratio_threshold", "label": "リトライ判定しきい値", "type": "float", "group": "advanced", "default": 6.0, "min": 2.0, "max": 12.0, "step": 0.5, "description": "文字数に対する生成長の比がこの値を超えたら異常とみなす"}
+      ],
+      "sample_rate": 48000,
+      "languages": ["ja", "en", "zh", "ko", "fr", "de", "es", "it", "pt", "ru", "ar", "hi", "id", "vi", "th", "nl", "pl", "tr", "sv", "no", "da", "fi", "el", "he", "ms", "tl", "sw", "km", "lo", "my"],
+      "max_chars": 200
+    }
+  },
+  "install": {
+    "kind": "py_worker",
+    "python_version": "3.12",
+    "pip_packages": ["voxcpm", "soundfile"],
+    "extra_index_urls": [],
+    "torch_backend": "auto",
+    "port": 8772,
+    "checkpoint": "openbmb/VoxCPM2",
+    "hf_repos": ["openbmb/VoxCPM2"]
+  }
+}

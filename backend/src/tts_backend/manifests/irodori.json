@@ -1,0 +1,44 @@
+{
+  "info": {
+    "id": "irodori",
+    "name": "Irodori-TTS",
+    "runtime": "py_worker",
+    "summary": "日本語特化・48kHz高音質。絵文字による感情制御、ボイスデザイン、ゼロショットクローンに対応。",
+    "homepage": "https://github.com/Aratako/Irodori-TTS",
+    "license": "コード: MIT (モデル重みは各モデルカード参照)",
+    "requires_gpu": true,
+    "approx_vram_mb": 4000,
+    "heavy": false,
+    "credit_required": false,
+    "capabilities": {
+      "features": ["emoji_control", "voice_design", "voice_cloning"],
+      "params": [
+        {"key": "speed", "label": "話速", "type": "float", "group": "simple", "default": 1.0, "min": 0.5, "max": 2.0, "step": 0.05, "unit": "倍"},
+        {"key": "num_steps", "label": "生成ステップ数", "type": "int", "group": "advanced", "default": 40, "min": 8, "max": 80, "step": 1, "description": "多いほど高品質・低速"},
+        {"key": "cfg_scale", "label": "CFGスケール", "type": "float", "group": "advanced", "default": 3.0, "min": 1.0, "max": 7.0, "step": 0.1, "description": "テキスト/キャプションへの追従強度（話者CFGは別項目）"},
+        {"key": "cfg_scale_speaker", "label": "話者CFG（クローン忠実度）", "type": "float", "group": "advanced", "default": 5.0, "min": 1.0, "max": 10.0, "step": 0.5, "description": "参照音声クローン時の話者忠実度。公式推奨5.0"},
+        {"key": "t_schedule_mode", "label": "サンプリングスケジュール", "type": "enum", "group": "advanced", "default": "linear", "options": [{"value": "linear", "label": "線形"}, {"value": "sway", "label": "Sway（少ステップ向き）"}]},
+        {"key": "sway_coeff", "label": "Sway係数", "type": "float", "group": "advanced", "default": -1.0, "min": -2.0, "max": 2.0, "step": 0.1, "description": "Sway時のみ有効。負値でノイズ側へ解像度を寄せる"},
+        {"key": "truncation_factor", "label": "切詰め（安定化）", "type": "float", "group": "advanced", "default": 0.0, "min": 0.0, "max": 1.0, "step": 0.05, "description": "0で無効。0.8〜0.9で出力のブレを抑え安定化（表現力は低下）"},
+        {"key": "seconds", "label": "出力秒数を固定", "type": "float", "group": "advanced", "default": 0.0, "min": 0.0, "max": 30.0, "step": 0.5, "unit": "秒", "description": "0で自動（話速に従う）。>0で尺を固定（話速は無視）"},
+        {"key": "speaker_kv_scale", "label": "話者K/V強調（クローン）", "type": "float", "group": "advanced", "default": 0.0, "min": 0.0, "max": 2.0, "step": 0.1, "description": "0で無効。参照音声クローン時の話者再現を強める"},
+        {"key": "lora_adapter", "label": "LoRAアダプタ（HF ID/パス）", "type": "string", "group": "advanced", "default": "", "description": "Irodori用LoRAを適用（空で無効）"},
+        {"key": "seed", "label": "シード", "type": "int", "group": "advanced", "default": -1, "min": -1, "max": 2147483647, "step": 1, "description": "-1でランダム"}
+      ],
+      "sample_rate": 48000,
+      "languages": ["ja"],
+      "max_chars": 150
+    }
+  },
+  "install": {
+    "kind": "py_worker",
+    "python_version": "3.11",
+    "git_url": "https://github.com/Aratako/Irodori-TTS",
+    "git_ref": null,
+    "sync_extra": "cu128",
+    "port": 8771,
+    "checkpoint": "Aratako/Irodori-TTS-600M-v3-VoiceDesign",
+    "codec_repo": "Aratako/Semantic-DACVAE-Japanese-32dim",
+    "hf_repos": ["Aratako/Irodori-TTS-600M-v3-VoiceDesign", "Aratako/Semantic-DACVAE-Japanese-32dim"]
+  }
+}

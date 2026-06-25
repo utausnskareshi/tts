@@ -1,0 +1,12 @@
+# 既定: テキストは自動判定し、リポジトリ内部では LF に正規化して格納する(改行ゆれを防ぐ)。
+* text=auto
+
+# 改行変換・テキスト差分を行わないバイナリ
+*.png   binary
+*.ico   binary
+*.icns  binary
+*.exe   binary
+*.wav   binary
+*.flac  binary
+*.mp3   binary
+*.7z    binary

@@ -1,0 +1,40 @@
+{
+  "info": {
+    "id": "voicevox",
+    "name": "VOICEVOX",
+    "runtime": "http_server",
+    "summary": "無料の中品質テキスト読み上げソフト。豊富なキャラクターとモーラ単位のアクセント調整が可能。",
+    "homepage": "https://voicevox.hiroshiba.jp/",
+    "license": "エンジン: LGPL等 / キャラクター: 各規約(クレジット表記が必要)",
+    "requires_gpu": false,
+    "approx_vram_mb": 0,
+    "heavy": false,
+    "credit_required": true,
+    "capabilities": {
+      "features": ["preset_voices", "accent_editing", "multi_speaker", "morphing"],
+      "params": [
+        {"key": "speedScale", "label": "話速", "type": "float", "group": "simple", "default": 1.0, "min": 0.5, "max": 2.0, "step": 0.05, "unit": "倍"},
+        {"key": "pitchScale", "label": "音高", "type": "float", "group": "simple", "default": 0.0, "min": -0.15, "max": 0.15, "step": 0.01},
+        {"key": "intonationScale", "label": "抑揚", "type": "float", "group": "simple", "default": 1.0, "min": 0.0, "max": 2.0, "step": 0.05},
+        {"key": "volumeScale", "label": "音量", "type": "float", "group": "simple", "default": 1.0, "min": 0.0, "max": 2.0, "step": 0.05},
+        {"key": "prePhonemeLength", "label": "開始無音", "type": "float", "group": "advanced", "default": 0.1, "min": 0.0, "max": 1.5, "step": 0.05, "unit": "秒"},
+        {"key": "postPhonemeLength", "label": "終了無音", "type": "float", "group": "advanced", "default": 0.1, "min": 0.0, "max": 1.5, "step": 0.05, "unit": "秒"},
+        {"key": "pauseLengthScale", "label": "句読点の間", "type": "float", "group": "advanced", "default": 1.0, "min": 0.0, "max": 2.0, "step": 0.05, "unit": "倍", "description": "読点・句点などの無音の長さ倍率"},
+        {"key": "outputStereo", "label": "ステレオ出力", "type": "bool", "group": "advanced", "default": false},
+        {"key": "enable_interrogative_upspeak", "label": "疑問文の自動調整", "type": "bool", "group": "advanced", "default": true, "description": "「？」で終わる文の語尾を自動で上げる"},
+        {"key": "outputSamplingRate", "label": "出力サンプルレート", "type": "enum", "group": "advanced", "default": "24000", "options": [{"value": "24000", "label": "24000 Hz"}, {"value": "48000", "label": "48000 Hz"}]}
+      ],
+      "sample_rate": 24000,
+      "languages": ["ja"],
+      "max_chars": null
+    }
+  },
+  "install": {
+    "kind": "http_server",
+    "downloads": [],
+    "host": "127.0.0.1",
+    "port": 50021,
+    "start_command": [],
+    "health_path": "/version"
+  }
+}
